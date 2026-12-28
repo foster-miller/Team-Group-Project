@@ -34,6 +34,8 @@ def create_contacts(first_name, last_name, phone):
         writer = csv.writer(file)
         writer.writerow([next_id, first_name, last_name, phone])
         
+        print("Contact created successfully.")
+        
 def read_contacts():
     initialize_contacts()
     contacts = []
@@ -62,6 +64,7 @@ def update_contact(contact_id, first_name, last_name, phone):
             contact["phone"] = phone
             
             save_contacts(contacts)
+            print("Contact updated successfully.")
             return
     print("Contact not found.")
     
@@ -72,9 +75,65 @@ def delete_contact(contact_id):
         if contact["id"] == contact_id:
             contacts.remove(contact)
             save_contacts(contacts)
+            print("Contact deleted successfully.")
             return
 
     print("Contact not found.")
 
+def contacts_menu():
+    while True:
+        print("\n================================")
+        print("        CONTACTS MANAGER")
+        print("================================")
+        print("1. Create Contact")
+        print("2. View Contacts")
+        print("3. Update Contact")
+        print("4. Delete Contact")
+        print("5. Return to Main Menu")
+        print("================================")
 
+        choice = input("Select an option: ")
 
+        if choice == "1":
+            first_name = input("Enter first name: ")
+            last_name = input("Enter last name: ")
+            phone = input("Enter phone number: ")
+
+            create_contacts(first_name, last_name, phone)
+            
+        elif choice == "2":
+            contacts = read_contacts()
+            
+            for contact in contacts:
+                print(f"{contact['id']}. {contact['first_name']} {contact['last_name']} - {contact['phone']}")
+        
+        elif choice == "3":
+            contact_id = input("Enter contact ID: ").strip()
+            first_name = input("Enter new first name: ").strip()
+            last_name = input("Enter new last name: ").strip()
+            phone = input("Enter new phone number: ").strip()
+
+            if not first_name or not last_name or not phone:
+                print("All fields are required.")
+                continue
+
+            update_contact(contact_id, first_name, last_name, phone)
+            
+        elif choice == "4":
+            contact_id = input("Enter contact ID to delete: ").strip()
+            confirm = input("Are you sure? (y/n): ").lower().strip()
+
+            if confirm == "y":
+                delete_contact(contact_id)
+            else:
+                print("Deletion cancelled.")
+
+        elif choice == "5":
+            return
+
+        else:
+            print("Invalid selection. Please try again.")
+            
+        
+if __name__ == "__main__":
+    contacts_menu()

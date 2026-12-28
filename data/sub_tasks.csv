@@ -1,0 +1,12 @@
+name,parent_task_id,completed
+Buy or get free domain name,1,True
+Configure DNS records,1,True
+Deploy production build,1,False
+Update slide deck,2,True
+Record backup demo video,2,False
+Label desk cables,3,False
+Mount monitor arm,3,True
+Book ferry tickets,4,True
+Pack rain jacket,4,False
+Export bank statements,5,True
+Review recurring subscriptions,5,False

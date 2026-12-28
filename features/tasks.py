@@ -85,6 +85,7 @@ class Tasks:
             with open(path, newline="", encoding="utf-8") as csvfile:
                 reader = csv.DictReader(csvfile)
                 if data_type == "task":
+                    Task.last_id = 0 # editing after bug surfaced - we need to reset last_id so reopening the tasks menu doesn't clash with old Ids
                     for row in sorted(reader, key=lambda r: int(r["id"])):
                         new_inst = Task.create_task(row)
                         container[new_inst.id] = new_inst
@@ -135,3 +136,64 @@ class Tasks:
                         )
             else:
                 raise ValueError(f"Unsupported data type: {data_type}")
+
+# Addeing this to load both CSV files into the Tasks manager and keep the submenu looping until the user backs out to main.py
+def run_tasks_menu() -> None:
+    manager = Tasks(
+        tasks_path="data/tasks.csv",
+        sub_tasks_path="data/sub_tasks.csv",
+    )
+
+    while True:
+        print("\n=== Tasks Menu ===")
+        print("1. View tasks & sub-tasks")
+        print("2. Add a task")
+        print("3. Rename a task")
+        print("4. Delete a task")
+        print("5. Back to main menu")
+
+        choice = input("Choose an option: ").strip()
+
+        # Loop through loaded Task objects and rely on each Task __str__ to print its sub-staks too
+        if choice == "1":
+            if not manager.tasks:
+                print("No tasks found.")
+            else:
+                for task in manager.tasks:
+                    print(f"\n{task}")
+
+        # to build a new Task via create_task so it gets the next auto-incremented ID before saving to CSV
+        elif choice == "2":
+            name = input("New task name: ").strip()
+            if name:
+                new_task = Task.create_task({"name": name})
+                manager.add_task(new_task)
+                print(f"Added task: {new_task.name}")
+            else:
+                print("Task name cannot be empty.")
+
+        # so we cab rename matches via title case inside update_task and calls _auto_save directly since Task rename does not trigger it yet
+        elif choice == "3":
+            current = input("Current task name: ").strip()
+            revised = input("New task name: ").strip()
+            if current and revised:
+                manager.update_task(current, revised)
+                manager._auto_save()
+            else:
+                print("Both names are required.")
+
+        # to look up the Task object first so remove_task can clear its sub-tasks and rewrite both CSV files
+        elif choice == "4":
+            name = input("Task name to delete: ").strip()
+            task = manager.get_task(name)
+            if task:
+                manager.remove_task(task)
+                print(f"Deleted task: {name}")
+            else:
+                print("Task not found.")
+
+        # and to break out of this loop to return control back to the main menu in main.py
+        elif choice == "5":
+            break
+        else:
+            print("Invalid option. Please choose 1-5.")

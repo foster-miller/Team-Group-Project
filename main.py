@@ -1,4 +1,5 @@
 from prompt_toolkit.shortcuts import radiolist_dialog
+from features.tasks import run_tasks_menu #added to  tie in tassk
 
 def display_menu():
   choice = radiolist_dialog(
@@ -19,8 +20,9 @@ def contacts_menu():
   input("Press Enter to return to the main menu.")
   
 def tasks_menu():
-  print("Opening Tasks...")
-  input("Press Enter to return to the main menu.")
+  # print("Opening Tasks...")
+  # input("Press Enter to return to the main menu.") - Xommenting these out since they kind of seemed like placeholders but we can edit later. 
+  run_tasks_menu()
 
 def internet_menu():
   print("Opening Internet...")

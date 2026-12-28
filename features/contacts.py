@@ -28,7 +28,7 @@ def create_contacts(first_name, last_name, phone):
                 next_id = contact_id + 1
             if contact["phone"] == phone:
                 print("This phone number already exists.")
-            return
+                return
                 
     with CONTACTS_FILE.open("a", newline="") as file:
         writer = csv.writer(file)
@@ -45,6 +45,36 @@ def read_contacts():
             contacts.append(contact)
     return contacts
             
+            
+def save_contacts(contacts):
+    with CONTACTS_FILE.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
+        writer.writeheader()
+        writer.writerows(contacts)
+        
+def update_contact(contact_id, first_name, last_name, phone):
+    contacts = read_contacts()
+    
+    for contact in contacts:
+        if contact["id"] == contact_id:
+            contact["first_name"] = first_name
+            contact["last_name"] = last_name
+            contact["phone"] = phone
+            
+            save_contacts(contacts)
+            return
+    print("Contact not found.")
+    
+def delete_contact(contact_id):
+    contacts = read_contacts()
 
-if __name__ == "__main__":
-    print(read_contacts()) 
+    for contact in contacts:
+        if contact["id"] == contact_id:
+            contacts.remove(contact)
+            save_contacts(contacts)
+            return
+
+    print("Contact not found.")
+
+
+
